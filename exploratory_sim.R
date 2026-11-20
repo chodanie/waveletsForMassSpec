@@ -32,9 +32,19 @@
 
 # Potential methods of evaluating goodness of fit:
 ## 1. RMSE 
-## 2. peak-height error
-## 3. peak-location error
-## 4. artificial bumps
+## 2. peak-height error: does the peak retain its intensity?
+##    - absolute peak-height error = abs(denoised estimated peak height - true height) (for each peak)
+##    - mean peak-height error = mean(absolute peak-height errors) (in general)
+## 3. peak-location error: does the peak stay in the correct position?
+##    - absolute peak-location error = recovered peak position - true peak position (for each peak)
+##    - mean peak-location error = mean(absolute peak-location errors) (in general)
+## 4. artificial bumps: does denoising create peaks that do not exist?
+##    - false peak fraction = N_false / N_detected 
+##    - use findpeaks() in `matter`package: https://bioc-release.r-universe.dev/matter/doc/manual.html#findpeaks
+##    - ... hard to find universal parameters to identify peaks, use it as supplemental information?
+
+
+
 
 
 rm(list = ls())
@@ -76,13 +86,15 @@ save_denoising_pdf <- function(denoised, method, filename) {
 }
 
 # install.packages("wavethresh", repos = "https://cloud.r-project.org")
+
 library(wavethresh)
+library(matter)
 
 # decompose the noisy signal at multiple levels using Daubechies-4
 wav <- wd(noisy,
           filter.number = 4, # smoothness ?
-          family = "DaubExPhase") # Daubechies
-plot(wav)
+          family        = "DaubExPhase") # Daubechies
+plot(wav) # check
 
 # estimate noise from the finest-scale detail coefficients
 J <- nlevelsWT(wav) # 10 levels, starting from 0
@@ -93,31 +105,93 @@ sigma_hat <- median(abs(D)) / 0.6745
 #### Universal threshold method ####
 lambda_univ <- median(abs(D)) * sqrt(2 * log(length(noisy))) / 0.6745 # universal threshold
 
+peak_positions <- c(0.3, 0.7)
+peak_windows <- lapply(peak_positions, function(p) {which(abs(x - p) <= 0.05)})
+true_heights <- sapply(peak_windows, function(idx) {max(clean[idx])})
+
 for (method in c("soft", "hard")) {
   w_shrunk <- threshold(wav,
                         levels = 0:(J - 1),
                         policy = "manual",
-                        value = lambda_univ,
-                        type = method)
+                        value  = lambda_univ,
+                        type   = method)
   
-  denoised <- wr(w_shrunk) # reconstruct the denoised signal
+  denoised <- wr(w_shrunk)
   
   plot_denoising(denoised, method)
   
-  save_denoising_pdf(denoised, paste("Universal", method), paste0("wavelet_denoising_universal", method, ".pdf"))
+  save_denoising_pdf(denoised,
+                     paste("Universal", method),
+                     paste0("wavelet_denoising_universal", method, ".pdf"))
   
   cat("\n", method, "thresholding\n")
-  print(c(noisy_RMSE = sqrt(mean((noisy - clean)^2)),
+  
+  # RMSE
+  print(c(noisy_RMSE    = sqrt(mean((noisy - clean)^2)),
           denoised_RMSE = sqrt(mean((denoised - clean)^2))))
+  
+  # the highest point within each peak window
+  estimated_indices   <- sapply(peak_windows, function(idx) {idx[which.max(denoised[idx])] })
+  estimated_heights   <- denoised[estimated_indices]
+  estimated_positions <- x[estimated_indices]
+  
+  # absolute errors for each peak
+  height_errors   <- abs(estimated_heights - true_heights)
+  location_errors <- abs(estimated_positions - peak_positions)
+  
+  # artificial bumps
+  location_tol   <- 0.05 # matching tolerance in x-axis units
+  min_prominence <- 0.05 # illustrative cutoff in intensity units
+  detected <- as.integer(findpeaks(denoised,
+                                   width = 3L,
+                                   prominence = min_prominence,
+                                   relheight = 0))
+  found <- !is.na(estimated_indices)
+  n_detected     <- length(detected); n_detected
+  n_matched      <- sum(found); n_matched
+  n_false        <- n_detected - n_matched; n_false
+  false_fraction <- ifelse(n_detected > 0, n_false / n_detected, NA_real_); false_fraction
+
+  
+  print(data.frame(true_position           = peak_positions,
+                   estimated_position      = estimated_positions,
+                   true_height             = true_heights,
+                   estimated_height        = estimated_heights,
+                   absolute_height_error   = height_errors,
+                   absolute_location_error = location_errors,
+                   n_detected_peak         = n_detected,
+                   n_artificial_peak       = n_false))
+  
+  
+  # mean errors for each peak
+  print(c(mean_peak_height_error = mean(height_errors),
+          mean_peak_location_error = mean(location_errors),
+          artificial_bumps_frac =  false_fraction))
 }
 
 # soft thresholding
 # noisy_RMSE denoised_RMSE 
 # 0.19783619    0.08898071 
+# true_position estimated_position true_height estimated_height absolute_height_error absolute_location_error
+# 1           0.3          0.2932551   0.9999947        0.6950501             0.3049446             0.006744868
+# 2           0.7          0.6930596   0.4999990        0.3330119             0.1669872             0.006940371
+# n_detected_peak n_artificial_peak
+# 1               2                 0
+# 2               2                 0
+# mean_peak_height_error mean_peak_location_error    artificial_bumps_frac 
+# 0.23596586               0.00684262               0.00000000 
 # 
 # hard thresholding
 # noisy_RMSE denoised_RMSE 
 # 0.19783619    0.03028304 
+# true_position estimated_position true_height estimated_height absolute_height_error absolute_location_error
+# 1           0.3          0.2932551   0.9999947        1.0108601            0.01086539            6.744868e-03
+# 2           0.7          0.6999022   0.4999990        0.5212925            0.02129342            9.775171e-05
+# n_detected_peak n_artificial_peak
+# 1               3                 1
+# 2               3                 1
+# mean_peak_height_error mean_peak_location_error    artificial_bumps_frac 
+# 0.01607940               0.00342131               0.33333333 
 
 
 
@@ -148,11 +222,35 @@ plot_denoising(denoised_sure, "SureShrink (soft)")
 
 save_denoising_pdf(denoised_sure, "SureShrink (soft)", "wavelet_denoising_sureshrink_soft.pdf")
 
+estimated_indices   <- sapply(peak_windows, function(idx) {idx[which.max(denoised_sure[idx])]})
+estimated_heights   <- denoised_sure[estimated_indices]
+estimated_positions <- x[estimated_indices]
+height_errors       <- abs(estimated_heights - true_heights)
+location_errors     <- abs(estimated_positions - peak_positions)
+
+location_tol   <- 0.05
+min_prominence <- 0.05
+detected <- as.integer(findpeaks(denoised_sure,
+                                 width = 3L,
+                                 prominence = min_prominence,
+                                 relheight = 0))
+found <- vapply(peak_positions, function(p) {any(abs(x[detected] - p) <= location_tol)}, logical(1))
+n_detected <- length(detected); n_detected
+n_matched  <- sum(found); n_matched
+n_false    <- n_detected - n_matched; n_false
+false_fraction <- ifelse(n_detected > 0, n_false / n_detected, NA_real_); false_fraction
+
 
 print(c(noisy_RMSE = sqrt(mean((noisy - clean)^2)),
-        sure_RMSE = sqrt(mean((denoised_sure - clean)^2))))
-# noisy_RMSE  sure_RMSE 
-# 0.1978362  0.1495677 
+        sure_RMSE = sqrt(mean((denoised_sure - clean)^2)),
+        mean_peak_height_error = mean(height_errors),
+        mean_peak_location_error = mean(location_errors),
+        detected_peaks = n_detected,
+        artificial_bumps = n_false,
+        artificial_bumps_frac = false_fraction,
+        missed_peaks = sum(!found)))
+# noisy_RMSE                sure_RMSE   mean_peak_height_error mean_peak_location_error           detected_peaks         artificial_bumps    artificial_bumps_frac 
+# 0.19783619               0.14956766               0.23014671               0.00684262              38.00000000              36.00000000               0.94736842 
 
 
 
@@ -197,9 +295,37 @@ plot_denoising(denoised_heursure, "Heursure (soft)")
 
 save_denoising_pdf(denoised_heursure, "Heursure (soft)", "wavelet_denoising_heursure_soft.pdf")
 
+
+estimated_indices <- sapply(peak_windows, function(idx) {idx[which.max(denoised_heursure[idx])]})
+estimated_heights <- denoised_heursure[estimated_indices]
+estimated_positions <- x[estimated_indices]
+height_errors <- abs(estimated_heights - true_heights)
+location_errors <- abs(estimated_positions - peak_positions)
+
+location_tol <- 0.05
+min_prominence <- 0.04
+detected <- as.integer(findpeaks(denoised_heursure,
+                                 width = 3L,
+                                 prominence = min_prominence,
+                                 relheight = 0))
+found <- vapply(peak_positions, function(p) {any(abs(x[detected] - p) <= location_tol)}, logical(1))
+n_detected <- length(detected)
+n_matched <- sum(found)
+n_false <- n_detected - n_matched
+false_fraction <- ifelse(n_detected > 0, n_false / n_detected, NA_real_); false_fraction
+
+
 print(c(noisy_RMSE = sqrt(mean((noisy - clean)^2)),
-        heursure_RMSE = sqrt(mean((denoised_heursure - clean)^2))))
-# noisy_RMSE heursure_RMSE 
-# 0.19783619    0.03517299 
+        heursure_RMSE = sqrt(mean((denoised_heursure - clean)^2)),
+        mean_peak_height_error = mean(height_errors),
+        mean_peak_location_error = mean(location_errors),
+        detected_peaks = n_detected,
+        artificial_bumps = n_false,
+        artificial_bumps_frac = false_fraction,
+        missed_peaks = sum(!found)))
+# noisy_RMSE            heursure_RMSE   mean_peak_height_error mean_peak_location_error           detected_peaks 
+# 0.197836193              0.035172991              0.054666683              0.005767351              3.000000000 
+# artificial_bumps    artificial_bumps_frac             missed_peaks 
+# 1.000000000              0.333333333              0.000000000 
 
 
