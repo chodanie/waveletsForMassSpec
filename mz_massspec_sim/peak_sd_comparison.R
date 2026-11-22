@@ -4,7 +4,7 @@ rm(list = ls())
 #### Settings ####
 sd_values     <- c(0.05, 0.10, 0.25, 0.50)  # Peak width in m/z units
 baseline_ins  <- 0                          # baseline intensity
-noise_ins     <- 50                         # fixed intensity
+noise_ins     <- 20                         # fixed intensity
 signal_height <- 500                        # height of the largest peak
 seed          <- 1004
 n             <- 2^18                       # grid for later wavelet input
@@ -46,7 +46,7 @@ y_limits <- range(unlist(lapply(spectra, function(x) {c(x$clean[in_view], x$obse
 mz_step  <- diff(range(mz)) / (length(mz) - 1)
 intervals_per_min_sd <- min(sd_values) / mz_step
 
-pdf_stem <- paste0("peak_width_comparison_", paste("range_", display_range, collapse = "_"))
+pdf_stem <- paste0("peak_sd_comparison_range_", paste(display_range, collapse = "_"))
 pdf_file <- file.path(paste0(pdf_stem, ".pdf"))
 pdf(pdf_file, width = 12, height = 10)
 
