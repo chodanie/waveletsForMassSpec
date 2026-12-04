@@ -1,0 +1,61 @@
+"metric","wavelet","method","n_compounds","mean","sd"
+"RMSE","Haar","Universal soft",500,0.0273131009947891,0.00763362659733736
+"RMSE","Haar","Universal hard",500,0.0390891254071344,0.0130512771726933
+"RMSE","Haar","rigrsure soft",500,0.0377374166394922,0.012251457065792
+"RMSE","Haar","Heursure soft",500,0.0273131018130438,0.00763362691611893
+"RMSE","Haar","Heursure hard",500,0.0390891254071344,0.0130512771726933
+"RMSE","Daubechies-4","Universal soft",500,0.0295452533959499,0.00845289727396465
+"RMSE","Daubechies-4","Universal hard",500,0.0405320727372382,0.0136727626948074
+"RMSE","Daubechies-4","rigrsure soft",500,0.0390872477286083,0.012957121232479
+"RMSE","Daubechies-4","Heursure soft",500,0.0295612957546237,0.00848143376600506
+"RMSE","Daubechies-4","Heursure hard",500,0.0405378353351093,0.0136775081082041
+"RMSE","Symlet 4","Universal soft",500,0.029798482120362,0.00871211267288471
+"RMSE","Symlet 4","Universal hard",500,0.0405835008014669,0.0135735022874365
+"RMSE","Symlet 4","rigrsure soft",500,0.039450866460966,0.0128765312670585
+"RMSE","Symlet 4","Heursure soft",500,0.0298422189328256,0.00873943588704012
+"RMSE","Symlet 4","Heursure hard",500,0.0405986803181997,0.013574497302026
+"mean_peak_height_error","Haar","Universal soft",460,0.105869249998717,0.068678227522879
+"mean_peak_height_error","Haar","Universal hard",468,0.0423852246178383,0.0300093867471176
+"mean_peak_height_error","Haar","rigrsure soft",499,0.045480996070847,0.0305823304139261
+"mean_peak_height_error","Haar","Heursure soft",460,0.105869237561468,0.0686782212983852
+"mean_peak_height_error","Haar","Heursure hard",468,0.0423852246178383,0.0300093867471176
+"mean_peak_height_error","Daubechies-4","Universal soft",500,0.0821159898078731,0.0580793640775169
+"mean_peak_height_error","Daubechies-4","Universal hard",500,0.0400800143253088,0.025138274176625
+"mean_peak_height_error","Daubechies-4","rigrsure soft",500,0.0402893451256458,0.0272878693565895
+"mean_peak_height_error","Daubechies-4","Heursure soft",500,0.0820652774313974,0.0581047487770581
+"mean_peak_height_error","Daubechies-4","Heursure hard",500,0.0400752720866277,0.0251384000146253
+"mean_peak_height_error","Symlet 4","Universal soft",499,0.0687336715482204,0.0535626535559796
+"mean_peak_height_error","Symlet 4","Universal hard",499,0.0397535624342583,0.0263724805032036
+"mean_peak_height_error","Symlet 4","rigrsure soft",500,0.0392591393384799,0.0267061320414206
+"mean_peak_height_error","Symlet 4","Heursure soft",499,0.068717911382828,0.0535637401643618
+"mean_peak_height_error","Symlet 4","Heursure hard",499,0.0397568574492766,0.0264122249398693
+"mean_peak_location_error_mz","Haar","Universal soft",460,0.0684467642873078,0.036391832984843
+"mean_peak_location_error_mz","Haar","Universal hard",468,0.0687764184029231,0.035648885333118
+"mean_peak_location_error_mz","Haar","rigrsure soft",499,0.0484733255119188,0.0275158856507837
+"mean_peak_location_error_mz","Haar","Heursure soft",460,0.0684467642873078,0.036391832984843
+"mean_peak_location_error_mz","Haar","Heursure hard",468,0.0687764184029231,0.035648885333118
+"mean_peak_location_error_mz","Daubechies-4","Universal soft",500,0.0324656998966641,0.0246767851329998
+"mean_peak_location_error_mz","Daubechies-4","Universal hard",500,0.031112636196398,0.0239277622372506
+"mean_peak_location_error_mz","Daubechies-4","rigrsure soft",500,0.0297197532627867,0.0211697407556014
+"mean_peak_location_error_mz","Daubechies-4","Heursure soft",500,0.032456385185228,0.0246813451181623
+"mean_peak_location_error_mz","Daubechies-4","Heursure hard",500,0.0311383625422692,0.0239121444990154
+"mean_peak_location_error_mz","Symlet 4","Universal soft",499,0.040152831273098,0.0258237821033665
+"mean_peak_location_error_mz","Symlet 4","Universal hard",499,0.0383321061332338,0.0245046486207975
+"mean_peak_location_error_mz","Symlet 4","rigrsure soft",500,0.0310530504785428,0.0223870560068876
+"mean_peak_location_error_mz","Symlet 4","Heursure soft",499,0.0401382270367098,0.0258380193098604
+"mean_peak_location_error_mz","Symlet 4","Heursure hard",499,0.0383220710743504,0.0245151077676551
+"fake_peaks","Haar","Universal soft",500,24.82,9.04451250277347
+"fake_peaks","Haar","Universal hard",500,31.904,9.43720858154694
+"fake_peaks","Haar","rigrsure soft",500,45.602,8.85077784926693
+"fake_peaks","Haar","Heursure soft",500,24.82,9.04451250277347
+"fake_peaks","Haar","Heursure hard",500,31.904,9.43720858154694
+"fake_peaks","Daubechies-4","Universal soft",500,31.512,9.40120318057667
+"fake_peaks","Daubechies-4","Universal hard",500,45.292,11.7414846131928
+"fake_peaks","Daubechies-4","rigrsure soft",500,49.25,6.58956331553
+"fake_peaks","Daubechies-4","Heursure soft",500,31.544,9.46399484344711
+"fake_peaks","Daubechies-4","Heursure hard",500,45.298,11.7461969285624
+"fake_peaks","Symlet 4","Universal soft",500,30.752,10.246779444194
+"fake_peaks","Symlet 4","Universal hard",500,45.728,13.3148257656772
+"fake_peaks","Symlet 4","rigrsure soft",500,50.29,6.79781734391875
+"fake_peaks","Symlet 4","Heursure soft",500,30.832,10.3571384384523
+"fake_peaks","Symlet 4","Heursure hard",500,45.712,13.3024421040598
